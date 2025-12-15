@@ -1,0 +1,32 @@
+{% extends 'chamados/base.html' %}
+{% block title %}Chamados - HelpDesk{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3>Meus Chamados</h3>
+  <div>
+    {% if user.is_superuser %}
+      <a class="btn btn-primary me-2" href="{% url 'dashboard_admin' %}">📊 Dashboard</a>
+      <a class="btn btn-danger me-2" href="{% url 'gerenciar_chamados' %}">Gerenciar Chamados</a>
+    {% endif %}
+    <a class="btn btn-success" href="{% url 'criar_chamado' %}">+ Novo Chamado</a>
+  </div>
+</div>
+
+{% if chamados %}
+  <div class="row g-3">
+    {% for chamado in chamados %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card p-3">
+        <h5>{{ chamado.titulo }}</h5>
+        <p class="text-muted">{{ chamado.descricao|truncatechars:100 }}</p>
+        <p><strong>Status:</strong> {{ chamado.status }}</p>
+        <a href="{% url 'detalhe_chamado' chamado.id %}" class="btn btn-outline-primary btn-sm">Ver Detalhes</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>Nenhum chamado criado ainda.</p>
+{% endif %}
+{% endblock %}

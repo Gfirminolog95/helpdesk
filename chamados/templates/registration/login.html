@@ -1,0 +1,23 @@
+{% extends 'chamados/base.html' %}
+{% block title %}Login - HelpDesk{% endblock %}
+{% block content %}
+<div class="container mt-5" style="max-width: 500px;">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white text-center">
+      <h4>Login</h4>
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary w-100">Entrar</button>
+      </form>
+      <hr>
+      <div class="d-flex justify-content-between">
+        <a href="{% url 'password_reset' %}" class="text-decoration-none">Esqueci minha senha</a>
+        <a href="{% url 'registrar' %}" class="text-decoration-none">Criar conta</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

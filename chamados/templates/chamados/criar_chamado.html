@@ -1,0 +1,63 @@
+{% extends 'chamados/base.html' %}
+{% block title %}Novo Chamado - HelpDesk{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-10 col-lg-8">
+    <div class="card p-4 shadow-sm rounded-3">
+      <h4 class="mb-4 text-center">Abrir Novo Chamado</h4>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label for="titulo" class="form-label">Título</label>
+          <input type="text" class="form-control" id="titulo" name="titulo" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="descricao" class="form-label">Descrição</label>
+          <input type="text" class="form-control" id="descricao" name="descricao" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="categoria" class="form-label">Categoria</label>
+          <select class="form-select" id="categoria" name="categoria" required>
+            <option selected disabled>Selecione...</option>
+            <option>SOFTWARE (SISTEMAS)</option>
+            <option>HARDWARE (PEÇAS)</option>
+          </select>
+
+        <div class="mb-3">
+          <label for="setor" class="form-label">Setor</label>
+          <select class="form-select" id="setor" name="setor" required>
+            <option selected disabled>Selecione...</option>
+            <option>MONITORAMENTO</option>
+            <option>FINANCEIRO</option>
+            <option>PROSPECÇÃO</option>
+            <option>PRESTAÇÃO DE CONTAS</option>
+            <option>MARKETING</option>
+            <option>RH</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="prioridade" class="form-label">Prioridade</label>
+          <select class="form-select" id="prioridade" name="prioridade">
+            <option value="baixa">Baixa</option>
+            <option value="media" selected>Média</option>
+            <option value="alta">Alta</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="anexo" class="form-label">Anexo (opcional)</label>
+          <input class="form-control" type="file" id="anexo" name="anexo">
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary">Criar Chamado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'chamados/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-header bg-primary text-white">
+      <h4>Detalhes do Chamado</h4>
+    </div>
+    <div class="card-body">
+      
+      {% if user.is_superuser %}
+        <div class="alert alert-info">
+          <strong>Superadmin:</strong> Você está visualizando o chamado de <b>{{ chamado.usuario.username }}</b>.
+        </div>
+        <p><strong>Status:</strong> {{ chamado.status }}</p>
+        <p><strong>Criado em:</strong> {{ chamado.criado_em }}</p>
+        {% if chamado.tempo_total %}
+          <p><strong>Tempo total:</strong> {{ chamado.tempo_total }}</p>
+        {% endif %}
+      {% endif %}
+
+      <div class="mb-4">
+        <h5>Título:</h5>
+        <p>{{ chamado.titulo }}</p>
+      </div>
+
+      <div class="mb-4">
+        <h5>Descrição:</h5>
+        <p>{{ chamado.descricao }}</p>
+      </div>
+
+      <div class="mb-4">
+        <h5>Cateogria:</h5>
+        <p>{{ chamado.categoria }}</p>
+      </div>
+
+
+      {% if chamado.anexo %}
+        <div class="mb-4">
+          <h5>Anexo:</h5>
+          {% with chamado.anexo.url|lower as url %}
+            {% if url|slice:"-4:" == ".jpg" or url|slice:"-4:" == ".png" or url|slice:"-5:" == ".jpeg" %}
+              <img src="{{ chamado.anexo.url }}" class="img-fluid rounded shadow-sm" style="max-height: 300px;">
+            {% else %}
+              <a href="{{ chamado.anexo.url }}" target="_blank">Ver arquivo anexado</a>
+            {% endif %}
+          {% endwith %}
+        </div>
+      {% endif %}
+
+      <hr>
+
+      <h5>Comentários:</h5>
+      {% for comentario in comentarios %}
+        <div class="border p-2 mb-2 rounded">
+          <strong>{{ comentario.autor.username }}</strong>
+          <small class="text-muted">{{ comentario.criado_em|date:"d/m/Y H:i" }}</small>
+          <p class="mb-1">{{ comentario.mensagem }}</p>
+        </div>
+      {% empty %}
+        <p class="text-muted">Nenhum comentário ainda.</p>
+      {% endfor %}
+
+      <form method="post" class="mt-4">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_mensagem">Mensagem:</label>
+          <input type="text" name="mensagem" maxlength="255" class="form-control" id="id_mensagem" required>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <button type="submit" class="btn btn-primary">Enviar Comentário</button>
+          {% if user.is_superuser %}
+            <a href="{% url 'gerenciar_chamados' %}" class="btn btn-outline-secondary">← Voltar para Gerenciamento</a>
+          {% else %}
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">← Voltar para Meus Chamados</a>
+          {% endif %}
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'chamados/base.html' %}
+{% block title %}Gerenciar Chamados{% endblock %}
+
+{% block content %}
+<style>
+  .titulo-link {
+    text-decoration: none;
+    color: #212529;
+    font-weight: 500;
+    display: inline-block;
+    max-width: 180px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .titulo-link:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<div class="container">
+  <h2 class="mb-4 text-center">Gerenciamento de Chamados</h2>
+
+  <!-- Filtro por Status -->
+  <form method="get" class="row g-3 align-items-center mb-4">
+    <div class="col-auto">
+      <label for="status" class="col-form-label">Filtrar por status:</label>
+    </div>
+    <div class="col-auto">
+      <select class="form-select" id="status" name="status" onchange="this.form.submit()">
+        <option value="">Todos</option>
+        <option value="aberto" {% if request.GET.status == 'aberto' %}selected{% endif %}>Abertos</option>
+        <option value="em_andamento" {% if request.GET.status == 'em_andamento' %}selected{% endif %}>Em andamento</option>
+        <option value="pausado" {% if request.GET.status == 'pausado' %}selected{% endif %}>Pausados</option>
+        <option value="resolvido" {% if request.GET.status == 'resolvido' %}selected{% endif %}>Resolvidos</option>
+        <option value="fechado" {% if request.GET.status == 'fechado' %}selected{% endif %}>Fechados</option>
+      </select>
+    </div>
+  </form>
+
+  {% if chamados %}
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Título</th>
+          <th>Usuário</th>
+          <th>Setor</th>
+          <th>Prioridade</th>
+          <th>Status</th>
+          <th>Tempo</th>
+          <th>Criado em</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for chamado in chamados %}
+        <tr>
+          <td>{{ chamado.id }}</td>
+          <td>
+            <a href="{% url 'detalhe_chamado' chamado.id %}" class="titulo-link" title="{{ chamado.titulo }}">
+              {{ chamado.titulo }}
+            </a>
+          </td>
+          <td>{{ chamado.usuario.username }}</td>
+          <td>{{ chamado.setor }}</td>
+          <td>
+            {% if chamado.prioridade == 'alta' %}
+              <span class="badge bg-danger">Alta</span>
+            {% elif chamado.prioridade == 'media' %}
+              <span class="badge bg-warning text-dark">Média</span>
+            {% else %}
+              <span class="badge bg-secondary">Baixa</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge 
+              {% if chamado.status == 'aberto' %}bg-warning
+              {% elif chamado.status == 'em_andamento' %}bg-primary
+              {% elif chamado.status == 'pausado' %}bg-secondary
+              {% elif chamado.status == 'resolvido' %}bg-success
+              {% elif chamado.status == 'fechado' %}bg-dark
+              {% endif %}">
+              {{ chamado.status|title }}
+            </span>
+          </td>
+          <td>
+            {% if chamado.tempo_total %}
+              {{ chamado.tempo_total }}
+            {% elif chamado.tempo_para_responder %}
+              {{ chamado.tempo_para_responder }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>{{ chamado.criado_em|date:"d/m/Y H:i" }}</td>
+          <td>
+            {% if chamado.status == 'aberto' %}
+              <a href="{% url 'iniciar_atendimento' chamado.id %}" class="btn btn-sm btn-warning">Iniciar</a>
+            {% elif chamado.status == 'em_andamento' %}
+              <a href="{% url 'pausar_chamado' chamado.id %}" class="btn btn-sm btn-secondary">Pausar</a>
+              <a href="{% url 'finalizar_chamado' chamado.id %}" class="btn btn-sm btn-success">Finalizar</a>
+            {% elif chamado.status == 'pausado' %}
+              <a href="{% url 'iniciar_atendimento' chamado.id %}" class="btn btn-sm btn-warning">Retomar</a>
+            {% else %}
+              <span class="text-muted">Finalizado</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Botão + Paginação lado a lado -->
+  <div class="d-flex justify-content-between align-items-center mt-4">
+    <!-- Botão Voltar -->
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+      ← Voltar para Tela Inicial
+    </a>
+
+    <!-- Paginação -->
+    {% if chamados.has_other_pages %}
+      <nav aria-label="Paginação">
+        <ul class="pagination mb-0">
+          {% if chamados.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ chamados.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Anterior</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+          {% endif %}
+
+          {% for num in chamados.paginator.page_range %}
+            {% if chamados.number == num %}
+              <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% else %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ num }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          {% if chamados.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ chamados.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Próxima</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Próxima</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  </div>
+
+  {% else %}
+    <p class="text-muted">Nenhum chamado encontrado.</p>
+  {% endif %}
+</div>
+{% endblock %}
+ 
