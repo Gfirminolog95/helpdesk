@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# Ambiente virtual
+venv/
+.env
+
+# Docker
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
